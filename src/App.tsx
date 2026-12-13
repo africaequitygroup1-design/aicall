@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { PhoneCall, Sparkles, Building2, User, Phone, CheckCircle2, ArrowRight, ShieldCheck, Zap, Globe2, Lock } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 
 export default function App() {
   const [name, setName] = useState('');
@@ -9,9 +8,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'calling' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const [showAdmin, setShowAdmin] = useState(false);
 
-  const handleJoinWaitlist = async (e: React.FormEvent) => {
+  const handleJoinWaitlist = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !company.trim() || !phone.trim()) return;
 
@@ -53,19 +51,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#06090F] text-white selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden font-sans">
-      {/* Background Glow Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[-15%] left-[15%] w-[520px] h-[520px] rounded-full bg-emerald-500/10 blur-[140px]" />
         <div className="absolute bottom-[-10%] right-[10%] w-[480px] h-[480px] rounded-full bg-cyan-500/10 blur-[140px]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:48px_48px]" />
       </div>
 
-      {/* Navbar */}
       <header className="relative z-10 border-b border-white/10 backdrop-blur-md bg-[#06090F]/70">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-emerald-500/25">
-              <PhoneCall className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+              <svg className="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
             </div>
             <span className="font-bold text-lg tracking-tight">
               AI<span className="text-emerald-400">Call</span>
@@ -75,29 +73,18 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Système Vocal Actif 24/7
-            </span>
-            <button
-              onClick={() => setShowAdmin(!showAdmin)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 transition flex items-center gap-1.5"
-            >
-              <Lock className="w-3.5 h-3.5 text-emerald-400" />
-              {showAdmin ? 'Retour Landing' : 'Console'}
-            </button>
-          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Système Vocal Actif 24/7
+          </span>
         </div>
       </header>
 
-      {/* Main Hero + Waiting List Section */}
       <main className="relative z-10 max-w-6xl mx-auto px-6 pt-14 pb-24">
         <div className="grid lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Value Proposition */}
           <div className="lg:col-span-6 space-y-7">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5" />
+              <span>✨</span>
               <span>Accès Anticipé • Rappel IA Instantané en 5 Secondes</span>
             </div>
 
@@ -114,7 +101,6 @@ export default function App() {
               <strong className="text-white font-semibold">notre assistant IA vous appelle immédiatement</strong> sur votre téléphone pour vous souhaiter la bienvenue et activer votre accès.
             </p>
 
-            {/* Social Proof / Metrics */}
             <div className="grid grid-cols-3 gap-4 pt-2 border-t border-white/10">
               <div>
                 <div className="text-2xl font-bold text-white">&lt; 5s</div>
@@ -130,21 +116,13 @@ export default function App() {
               </div>
             </div>
 
-            {/* Trust Badges */}
             <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400 pt-1">
-              <span className="flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-emerald-400" /> Déploiement sans code
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Globe2 className="w-4 h-4 text-cyan-400" /> Appels Maroc & International
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> RGPD & Sécurité Enterprise
-              </span>
+              <span>⚡ Déploiement sans code</span>
+              <span>🌍 Appels Maroc & International</span>
+              <span>🛡️ Sécurité Enterprise</span>
             </div>
           </div>
 
-          {/* Right Column: Glassmorphism Waitlist Card */}
           <div className="lg:col-span-6">
             <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-emerald-400/40 via-white/15 to-transparent shadow-2xl shadow-emerald-950/50">
               <div className="rounded-3xl bg-[#0B111E]/95 backdrop-blur-xl p-7 sm:p-9">
@@ -153,13 +131,15 @@ export default function App() {
                     <div className="relative mx-auto w-20 h-20 flex items-center justify-center">
                       <span className="absolute inset-0 rounded-full bg-emerald-500/25 animate-ping" />
                       <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-400 flex items-center justify-center text-slate-950">
-                        <PhoneCall className="w-8 h-8 animate-bounce" />
+                        <svg className="w-8 h-8 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                        <CheckCircle2 className="w-4 h-4" /> Inscription Confirmée
+                      <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                        ✓ Inscription Confirmée
                       </span>
                       <h2 className="text-2xl sm:text-3xl font-bold text-white">
                         Votre téléphone sonne !
@@ -181,7 +161,7 @@ export default function App() {
                         setCompany('');
                         setPhone('');
                       }}
-                      className="text-xs text-slate-400 hover:text-white underline underline-offset-4 transition"
+                      className="text-xs text-slate-400 hover:text-white underline underline-offset-4 transition cursor-pointer"
                     >
                       Inscrire un autre collaborateur
                     </button>
@@ -189,11 +169,11 @@ export default function App() {
                 ) : (
                   <>
                     <div className="mb-6">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <h2 className="text-xl sm:text-2xl font-bold text-white">
                           Rejoindre la Waiting List VIP
                         </h2>
-                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
                           14 places restantes
                         </span>
                       </div>
@@ -207,17 +187,14 @@ export default function App() {
                         <label className="block text-xs font-medium text-slate-300 mb-1.5">
                           Nom complet *
                         </label>
-                        <div className="relative">
-                          <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="text"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Ex: Youssef Benali"
-                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
-                          />
-                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Ex: Youssef Benali"
+                          className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                        />
                       </div>
 
                       <div className="grid sm:grid-cols-2 gap-4">
@@ -225,17 +202,14 @@ export default function App() {
                           <label className="block text-xs font-medium text-slate-300 mb-1.5">
                             Nom de l’entreprise *
                           </label>
-                          <div className="relative">
-                            <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="text"
-                              required
-                              value={company}
-                              onChange={(e) => setCompany(e.target.value)}
-                              placeholder="Ex: Atlas Tech SARL"
-                              className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
-                            />
-                          </div>
+                          <input
+                            type="text"
+                            required
+                            value={company}
+                            onChange={(e) => setCompany(e.target.value)}
+                            placeholder="Ex: Atlas Tech SARL"
+                            className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                          />
                         </div>
 
                         <div>
@@ -261,17 +235,14 @@ export default function App() {
                         <label className="block text-xs font-medium text-slate-300 mb-1.5">
                           Numéro de téléphone (avec indicatif pays) *
                         </label>
-                        <div className="relative">
-                          <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="tel"
-                            required
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            placeholder="+212612345678"
-                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
-                          />
-                        </div>
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="+212612345678"
+                          className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                        />
                       </div>
 
                       {status === 'error' && (
@@ -292,8 +263,7 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            Rejoindre & Recevoir l’Appel IA Maintenant
-                            <ArrowRight className="w-4 h-4" />
+                            Rejoindre &amp; Recevoir l’Appel IA Maintenant →
                           </>
                         )}
                       </button>
