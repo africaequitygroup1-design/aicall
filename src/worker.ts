@@ -1,5 +1,5 @@
 export interface Env {
-  ASSETS: { fetch: (req: Request) => Promise<Response> };
+  ASSETS: Fetcher;
   VAPI_PRIVATE_KEY: string;
   VAPI_PHONE_ID: string;
 }
@@ -8,65 +8,85 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // Gère l'appel Vapi sur /api/call
-    if (url.pathname === "/api/call" && request.method === "POST") {
+    if (url.pathname === '/api/call' && request.method === 'POST') {
       try {
-        const { contacts, systemPrompt, firstMessage, voiceId } = (await request.json()) as any;
+        const body = (await request.json()) as {
+          name?: string;
+          company?: string;
+          phone?: string;
+          firstMessage?: string;
+          systemPrompt?: string;
+        };
 
-        if (!contacts || !Array.isArray(contacts) || contacts.length === 0) {
-          return Response.json({ error: "Ajoute au moins un numéro" }, { status: 400 });
+        const name = (body.name || 'Client').trim();
+        const company = (body.company || '').trim();
+        const phone = (body.phone || '').replace(/\s+/g, '');
+
+        if (!phone.startsWith('+')) {
+          return Response.json(
+            { error: 'Format numéro invalide (ex: +2126...)' },
+            { status: 400 }
+          );
         }
 
-        const results = [];
-        for (const contact of contacts.slice(0, 10)) {
-          const res = await fetch("https://api.vapi.ai/call/phone", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${env.VAPI_PRIVATE_KEY}`,
-              "Content-Type": "application/json",
+        const firstMessage = (
+          body.firstMessage ||
+          `Bonjour ${name}, bienvenue chez Africa Equity Group !`
+        )
+          .replace(/\{\{name\}\}/g, name)
+          .replace(/\{\{company\}\}/g, company);
+
+        const systemPrompt = (
+          body.systemPrompt ||
+          `Tu es l'assistant vocal d'Africa Equity Group. Souhaite la bienvenue à ${name} de ${company}.`
+        )
+          .replace(/\{\{name\}\}/g, name)
+          .replace(/\{\{company\}\}/g, company);
+
+        const vapiRes = await fetch('https://api.vapi.ai/call', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${env.VAPI_PRIVATE_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            phoneNumberId: env.VAPI_PHONE_ID,
+            customer: {
+              number: phone,
+              name: `${name}${company ? ` (${company})` : ''}`,
             },
-            body: JSON.stringify({
-              phoneNumberId: env.VAPI_PHONE_ID,
-              customer: {
-                number: contact.phone,
-                name: contact.name || "Client",
+            assistant: {
+              firstMessage,
+              model: {
+                provider: 'openai',
+                model: 'gpt-4o-mini',
+                messages: [{ role: 'system', content: systemPrompt }],
               },
-              assistant: {
-                model: {
-                  provider: "openai",
-                  model: "gpt-4o-mini",
-                  messages: [
-                    {
-                      role: "system",
-                      content: systemPrompt.replace("{{name}}", contact.name || "Client"),
-                    },
-                  ],
-                },
-                voice: {
-                  provider: "11labs",
-                  voiceId: voiceId || "21m00Tcm4TlvDq8ikWAM",
-                },
-                firstMessage: firstMessage.replace("{{name}}", contact.name || "Client"),
-                maxDurationSeconds: 120,
+              voice: {
+                provider: '11labs',
+                voiceId: '21m00Tcm4TlvDq8ikWAM',
               },
-            }),
-          });
+            },
+          }),
+        });
 
-          const data = (await res.json()) as any;
-          results.push({
-            phone: contact.phone,
-            callId: data.id,
-            status: data.status || data.message || "initiated",
-          });
+        const vapiData = await vapiRes.json();
+        if (!vapiRes.ok) {
+          return Response.json(
+            { error: (vapiData as { message?: string }).message || 'Erreur Vapi' },
+            { status: vapiRes.status }
+          );
         }
 
-        return Response.json({ success: true, calls: results });
-      } catch (err: any) {
-        return Response.json({ error: err.message }, { status: 500 });
+        return Response.json({ success: true, call: vapiData });
+      } catch (err) {
+        return Response.json(
+          { error: err instanceof Error ? err.message : 'Erreur serveur' },
+          { status: 500 }
+        );
       }
     }
 
-    // Sert l'interface React pour toutes les autres routes
     return env.ASSETS.fetch(request);
   },
 };
